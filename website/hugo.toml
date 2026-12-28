@@ -1,3 +1,3 @@
 baseURL = 'https://example.org/'
-languageCode = 'ja'
+locale = 'ja'
 title = 'My New Hugo Site'
