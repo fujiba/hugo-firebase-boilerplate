@@ -54,7 +54,7 @@ jobs:
           submodules: true # Fetch Hugo themes (true OR recursive)
           fetch-depth: 0 # Fetch all history for .GitInfo and .Lastmod
       - name: Authenticate to Google Cloud
-        uses: google-github-actions/auth@v2
+        uses: google-github-actions/auth@v3
         id: auth # Add an ID to this step to reference its outputs
         with:
           credentials_json: ${{ secrets.GCLOUD_SERVICE_KEY }}
