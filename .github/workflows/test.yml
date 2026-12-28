@@ -1,0 +1,70 @@
+name: Test
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: true # Hugo テーマを submodule で入れた場合に備える
+
+      - name: Get versions from config
+        id: config
+        run: |
+          echo "hugo=$(yq '.setup.hugoVersion' config.yaml)" >> "$GITHUB_OUTPUT"
+          echo "node=$(yq '.setup.nodeVersion' config.yaml)" >> "$GITHUB_OUTPUT"
+
+      # デプロイ用ワークフローと同じ pnpm と Node を使う
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 9
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ steps.config.outputs.node }}
+          cache: pnpm
+          cache-dependency-path: |
+            pnpm-lock.yaml
+            functions/pnpm-lock.yaml
+
+      # engine-strict: 依存の更新で動作に必要な Node のバージョンが上がったら、ここで落とす
+      - name: Install dependencies
+        run: |
+          pnpm install --frozen-lockfile --config.engine-strict=true
+          pnpm --dir functions install --frozen-lockfile --config.engine-strict=true
+
+      # 関数にはテストがないので、依存を読み込んで関数を定義できるところまでを確かめる
+      - name: Load functions
+        working-directory: functions
+        run: node -e "const f = require('./index.js'); console.log('exports:', Object.keys(f).join(', '))"
+
+      - uses: peaceiris/actions-hugo@v3
+        with:
+          hugo-version: ${{ steps.config.outputs.hugo }}
+          extended: true
+
+      - name: Build site
+        working-directory: website
+        run: hugo --minify
+
+  terraform:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: terraform
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: hashicorp/setup-terraform@v3
+
+      # 認証やstateは使わず、構文と型、プロバイダのスキーマとの整合だけを確かめる
+      - run: terraform init -backend=false -input=false
+      - run: terraform validate
