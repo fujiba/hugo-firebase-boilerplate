@@ -22,10 +22,8 @@ jobs:
           echo "hugo=$(yq '.setup.hugoVersion' config.yaml)" >> "$GITHUB_OUTPUT"
           echo "node=$(yq '.setup.nodeVersion' config.yaml)" >> "$GITHUB_OUTPUT"
 
-      # デプロイ用ワークフローと同じ pnpm と Node を使う
+      # pnpm は package.json の packageManager、Node は config.yaml に従う（デプロイ用ワークフローと同じ）
       - uses: pnpm/action-setup@v6
-        with:
-          version: 9
 
       - uses: actions/setup-node@v7
         with:
