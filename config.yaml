@@ -1,6 +1,6 @@
 setup:
   hugoVersion: latest
-  nodeVersion: 20
+  nodeVersion: 22
   deployOnCommitDevelop: false
 firebase:
   projectIdPrefix: __YOUR_FIREBASE_PROJECT_ID_PREFIX_HERE__
