@@ -1,7 +1,7 @@
 import { onRequest } from 'firebase-functions/v2/https';
 import { setGlobalOptions } from 'firebase-functions/v2';
 import express from 'express';
-import auth from 'basic-auth';
+import { parse as parseBasicAuth } from 'basic-auth';
 import compare from 'tsscmp';
 import { dirname } from 'path';
 import { fileURLToPath } from 'url';
@@ -25,7 +25,9 @@ const basicAuthMiddleware = (req, res, next) => {
     return res.status(500).send('Internal Server Error: Auth configuration missing.')
   }
 
-  const credentials = auth(req) 
+  // basic-auth 3 では auth(req) がなくなり、Authorization ヘッダーの文字列を渡す parse() だけになった
+  const header = req.headers.authorization
+  const credentials = typeof header === 'string' ? parseBasicAuth(header) : undefined
 
   if (!credentials || !compare(credentials.name, expectedUser) || !compare(credentials.pass, expectedPass)) {
     res.statusCode = 401
